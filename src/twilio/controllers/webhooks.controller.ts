@@ -1,5 +1,5 @@
 import { Body, Controller, Post, Res, Response } from '@nestjs/common';
-import { TwilioService } from '../twilio.service';
+import { TwilioService } from '../services/twilio.service';
 import { type Response as ExResponse } from 'express';
 import { twiml } from 'twilio';
 

@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Twilio } from 'twilio';
 import twilioConfig from '@/config/twilio.config';
 import { type ConfigType } from '@nestjs/config';
+import { ConversationService } from './conversation.service';
 
 @Injectable()
 export class TwilioService {
@@ -9,7 +10,7 @@ export class TwilioService {
   private readonly client: Twilio;
   private readonly phoneNumber: string;
 
-  private readonly conversations: Map<string, any> = new Map();
+  private readonly threads = new Map<string, any>();
 
   constructor(
     @Inject(twilioConfig.KEY)
@@ -18,6 +19,10 @@ export class TwilioService {
     this.client = new Twilio(options.account, options.authToken);
     this.phoneNumber = options.phoneNumber;
     this.log.log('TwilioService initialized');
+  }
+
+  get conversations() {
+    return () => new ConversationService(this.client);
   }
 
   async sendSMS(to: string, body: string): Promise<void> {
@@ -52,13 +57,21 @@ export class TwilioService {
       'Creating conversation with data:',
       JSON.stringify(data, null, 2),
     );
-    this.conversations.set(data.sid, data);
+    this.threads.set(data.sid, data);
     return Promise.resolve({ friendly_name: 'Test Conversation' });
   }
 
   processConversationMessage(data: any): Promise<void> {
     this.log.debug(
       'Received conversation message:',
+      JSON.stringify(data, null, 2),
+    );
+    return Promise.resolve();
+  }
+
+  processIntegrationMessage(data: any): Promise<void> {
+    this.log.debug(
+      'Received integration message:',
       JSON.stringify(data, null, 2),
     );
     return Promise.resolve();

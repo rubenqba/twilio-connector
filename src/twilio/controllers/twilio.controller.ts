@@ -1,5 +1,5 @@
 import { Body, Controller, NotFoundException, Post } from '@nestjs/common';
-import { TwilioService } from '../twilio.service';
+import { TwilioService } from '../services/twilio.service';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
@@ -32,7 +32,7 @@ export class TwilioController {
   async sendMMS(@Body() data: RequestMMSDto) {
     const { to, body, mediaUrl } = data;
     await this.service.sendMMS(to, body, mediaUrl);
-    new NotFoundException
+    new NotFoundException();
     return { message: 'MMS sent successfully' };
   }
 }
